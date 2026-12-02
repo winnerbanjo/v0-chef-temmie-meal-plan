@@ -19,7 +19,7 @@ export function Logo({
     >
       <span
         className={cn(
-          "font-heading text-[1.65rem] leading-none tracking-[-0.02em]",
+          "font-heading text-[1.4rem] leading-none tracking-[-0.02em] sm:text-[1.65rem]",
           tone === "light" ? "text-white" : "text-brand-navy",
         )}
       >

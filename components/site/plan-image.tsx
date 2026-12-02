@@ -1,6 +1,6 @@
-import Image from "next/image"
 import { AssetFrame } from "@/components/site/asset-frame"
-import { cn } from "@/lib/utils"
+import { RemotePlanImage } from "@/components/site/remote-plan-image"
+import { normalizeImageUrl } from "@/lib/image-url"
 
 export function PlanImage({
   imageUrl,
@@ -19,29 +19,24 @@ export function PlanImage({
   className?: string
   sizes?: string
 }) {
-  const isRemote = Boolean(imageUrl && /^https?:\/\//.test(imageUrl))
+  const resolved = normalizeImageUrl(imageUrl)
+  const isRemote = Boolean(resolved && /^https?:\/\//i.test(resolved))
 
-  if (isRemote && imageUrl) {
+  if (isRemote && resolved) {
     return (
-      <div
-        className={cn("relative overflow-hidden bg-ivory", className)}
-        style={{ aspectRatio: aspect }}
-      >
-        <Image
-          src={imageUrl}
-          alt={alt}
-          fill
-          priority={priority}
-          sizes={sizes}
-          className="object-cover"
-        />
-      </div>
+      <RemotePlanImage
+        src={resolved}
+        alt={alt}
+        aspect={aspect}
+        priority={priority}
+        className={className}
+      />
     )
   }
 
   return (
     <AssetFrame
-      src={imageUrl}
+      src={resolved}
       alt={alt}
       label={label}
       placeholderTitle="Plan artwork to be supplied"

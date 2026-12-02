@@ -34,7 +34,7 @@ export function SectionHeading({
         </p>
         <h2
           className={cn(
-            "mt-4 max-w-2xl text-[clamp(2rem,4.2vw,3.35rem)] leading-[1.03]",
+            "mt-4 max-w-2xl text-[clamp(1.75rem,1.2rem+3vw,3.35rem)] leading-[1.05]",
             tone === "light" && "text-white",
           )}
         >

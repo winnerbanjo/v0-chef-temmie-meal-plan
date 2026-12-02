@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import Image from "next/image"
+import { PlanImage } from "@/components/site/plan-image"
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { and, desc, eq } from "drizzle-orm"
@@ -113,24 +113,13 @@ export default async function MealPlanPage() {
                       <article key={row.id} className="border-b border-line py-10 lg:py-14">
                         <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
                           <div className="lg:col-span-4">
-                            <div className="relative aspect-[4/3] overflow-hidden border border-line bg-mist">
-                              {row.imageUrl ? (
-                                <Image
-                                  src={row.imageUrl}
-                                  alt={name}
-                                  fill
-                                  sizes="(max-width: 1024px) 100vw, 33vw"
-                                  className="object-cover"
-                                />
-                              ) : (
-                                <div className="flex h-full flex-col justify-between p-5">
-                                  <BrandMark className="h-5 w-5" />
-                                  <p className="text-[0.68rem] uppercase tracking-[0.18em] text-muted-ink">
-                                    Plan artwork to be supplied
-                                  </p>
-                                </div>
-                              )}
-                            </div>
+                            <PlanImage
+                              imageUrl={row.imageUrl}
+                              alt={name}
+                              label="Plan artwork"
+                              aspect="4 / 3"
+                              sizes="(max-width: 1024px) 100vw, 33vw"
+                            />
                           </div>
 
                           <div className="flex flex-col lg:col-span-7 lg:col-start-6">

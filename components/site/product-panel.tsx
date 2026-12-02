@@ -46,18 +46,18 @@ export function ProductPanel({
         <p className="text-[0.62rem] uppercase tracking-[0.2em] text-muted-ink">Digital plan</p>
       </div>
 
-      <h3 className="mt-6 text-[1.9rem] leading-[1.05] sm:text-[2.15rem]">
+      <h3 className="mt-5 text-[clamp(1.6rem,1.2rem+1.6vw,2.15rem)] leading-[1.08] sm:mt-6">
         <Link href={`/plans/${plan.slug}`} className="transition-colors hover:text-brand-blue">
           {plan.title}
         </Link>
       </h3>
 
       {summary ? (
-        <p className="mt-4 max-w-md text-[0.98rem] leading-[1.7] text-muted-ink">{summary}</p>
+        <p className="mt-3 max-w-md text-[0.95rem] leading-[1.7] text-muted-ink sm:mt-4 sm:text-[0.98rem]">{summary}</p>
       ) : null}
 
-      <div className="mt-7 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line pt-5">
-        <Link href={`/plans/${plan.slug}`} className="text-link">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line pt-5 sm:mt-7">
+        <Link href={`/plans/${plan.slug}`} className="text-link min-h-10">
           Explore the plan
           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
         </Link>

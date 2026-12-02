@@ -1,20 +1,6 @@
 import { db } from "@/lib/db"
 import { emailLogs } from "@/lib/db/schema"
-import { transporter } from "./email/transporter";
-
-// Parse "Name <email@domain>" or use env values as a fallback.
-function parseSender(): string {
-  const raw = process.env.EMAIL_FROM?.trim()
-
-  if (raw) {
-    return raw
-  }
-
-  const name = process.env.MAIL_FROM_NAME || "Chef Temmie"
-  const email = process.env.MAIL_FROM_EMAIL || "hello@cheftemmie.com"
-
-  return `"${name}" <${email}>`
-}
+import { mailtrapClient, mailtrapSender } from "./email/transporter"
 
 
 type SendArgs = {
@@ -39,14 +25,15 @@ export async function sendEmail({
   let status: "sent" | "failed" = "sent";
 
   try {
-    if (!transporter) {
+    if (!mailtrapClient) {
       console.log(`[email:mock] to=${to} subject="${subject}"`);
     } else {
-      await transporter.sendMail({
-        from: parseSender(),
-        to,
+      await mailtrapClient.send({
+        from: mailtrapSender,
+        to: [{ email: to }],
         subject,
         html,
+        category: "transactional",
       });
 
       console.log("[email:sent]", {

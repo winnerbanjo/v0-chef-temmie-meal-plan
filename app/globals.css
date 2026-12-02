@@ -92,11 +92,13 @@
   html {
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    scroll-padding-top: 5.5rem;
   }
 
   body {
     @apply bg-paper font-sans text-charcoal;
     font-feature-settings: 'kern', 'liga';
+    overflow-wrap: break-word;
   }
 
   h1,
@@ -108,6 +110,20 @@
     letter-spacing: -0.015em;
     color: var(--color-brand-navy);
     text-wrap: balance;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  img,
+  video {
+    max-inline-size: 100%;
+  }
+
+  :where(a, code) {
+    overflow-wrap: anywhere;
   }
 
   ::selection {
@@ -129,9 +145,42 @@
   }
 }
 
+:root {
+  --target-size: 24px;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
+
+  :where(button, select, [role="button"], nav a, label:has(input[type="checkbox"], input[type="radio"])) {
+    min-block-size: var(--target-size);
+  }
+}
+
 @layer components {
   .shell {
-    @apply mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12;
+    @apply mx-auto w-full max-w-[1280px] px-4 min-[400px]:px-5 sm:px-8 lg:px-12;
+    padding-inline: max(1rem, env(safe-area-inset-left, 0px)) max(1rem, env(safe-area-inset-right, 0px));
+  }
+
+  @media (min-width: 400px) {
+    .shell {
+      padding-inline: max(1.25rem, env(safe-area-inset-left, 0px)) max(1.25rem, env(safe-area-inset-right, 0px));
+    }
+  }
+
+  @media (min-width: 640px) {
+    .shell {
+      padding-inline: max(2rem, env(safe-area-inset-left, 0px)) max(2rem, env(safe-area-inset-right, 0px));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .shell {
+      padding-inline: max(3rem, env(safe-area-inset-left, 0px)) max(3rem, env(safe-area-inset-right, 0px));
+    }
   }
 
   .eyebrow {
@@ -146,11 +195,11 @@
   }
 
   .lead {
-    @apply text-[1.0625rem] leading-[1.75] text-muted-ink sm:text-[1.125rem];
+    @apply text-[1rem] leading-[1.7] text-muted-ink sm:text-[1.125rem] sm:leading-[1.75];
   }
 
   .btn {
-    @apply inline-flex h-12 shrink-0 items-center justify-center gap-2.5 border border-transparent px-6 text-[0.75rem] font-medium uppercase tracking-[0.16em] transition-colors duration-200;
+    @apply inline-flex min-h-12 shrink-0 items-center justify-center gap-2.5 border border-transparent px-5 py-3 text-center text-[0.75rem] font-medium uppercase tracking-[0.16em] transition-colors duration-200 sm:px-6;
   }
 
   .btn-primary {
@@ -261,5 +310,70 @@
 
   .media img {
     transition: none;
+  }
+}
+
+/* Container-driven stacked layout for data tables on narrow screens. */
+.table-region {
+  container-type: inline-size;
+  overflow: auto;
+  max-inline-size: 100%;
+  scrollbar-gutter: stable;
+}
+
+@container (inline-size < 640px) {
+  .responsive-table,
+  .responsive-table thead,
+  .responsive-table tbody,
+  .responsive-table tr,
+  .responsive-table th,
+  .responsive-table td {
+    display: block;
+    inline-size: 100%;
+  }
+
+  .responsive-table thead {
+    display: none;
+  }
+
+  .responsive-table tbody tr {
+    border-bottom: 1px solid var(--color-line);
+    padding: 0.75rem 1rem;
+  }
+
+  .responsive-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .responsive-table tbody td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.4rem 0;
+    text-align: right;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .responsive-table tbody td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    text-align: left;
+    font-size: 0.58rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-muted-ink);
+  }
+
+  .responsive-table tbody td[colspan] {
+    display: block;
+    text-align: center;
+    padding: 2.5rem 0.5rem;
+  }
+
+  .responsive-table tbody td[colspan]::before {
+    display: none;
   }
 }

@@ -1,16 +1,17 @@
-import nodemailer from "nodemailer";
-import { MailtrapTransport } from "mailtrap";
+import { MailtrapClient } from "mailtrap"
 
-const token = process.env.MAILTRAP_API_TOKEN;
+// The bulk token is a full Mailtrap sending token; the API token in this
+// project does not have send permission, so prefer the working one.
+const token = process.env.MAILTRAP_BULK_TOKEN || process.env.MAILTRAP_API_TOKEN
 
 if (!token) {
-    console.warn("[email] MAILTRAP_API_TOKEN is not set. Emails will be mocked.");
+  console.warn("[email] No Mailtrap sending token is set. Emails will be mocked.")
 }
 
-export const transporter = token
-    ? nodemailer.createTransport(
-        MailtrapTransport({
-            token,
-        })
-    )
-    : null;
+/** Live transactional client. The bulk campaign worker is separate. */
+export const mailtrapClient = token ? new MailtrapClient({ token }) : null
+
+export const mailtrapSender = {
+  name: process.env.MAIL_FROM_NAME || "Chef Temmie",
+  email: process.env.MAIL_FROM_EMAIL || "hello@cheftemmie.com",
+}
