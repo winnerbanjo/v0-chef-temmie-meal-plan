@@ -32,11 +32,11 @@ export function RemotePlanImage({
 
   return (
     <div
-      className={cn("relative overflow-hidden border border-line bg-mist", className)}
+      className={cn("relative overflow-hidden bg-mist", className)}
       style={{ aspectRatio: aspect }}
     >
       {failed ? (
-        <div className="absolute inset-0 flex flex-col justify-between p-5 sm:p-7">
+        <div className="absolute inset-0 flex flex-col justify-between border border-line p-5 sm:p-7">
           <div className="flex items-center justify-between gap-4">
             <span className="text-[0.58rem] font-medium uppercase tracking-[0.24em] text-brand-blue">
               Chef Temmie
