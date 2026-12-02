@@ -80,31 +80,40 @@ export async function sendEmail({
   return { status };
 }
 
-const baseStyle = `font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#f5f6fb;padding:32px;color:#1e1b3a`
-const card = `max-width:520px;margin:0 auto;background:#ffffff;border-radius:16px;padding:32px;border:1px solid #ebe9f5`
-const btn = `display:inline-block;background:#4338ca;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:10px;font-weight:600;margin-top:16px`
+const baseStyle = `font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#f8f9fc;padding:32px;color:#252c38`
+const card = `max-width:520px;margin:0 auto;background:#ffffff;border-radius:4px;padding:32px;border:1px solid #e8eaf0`
+const btn = `display:inline-block;background:#005bc0;color:#ffffff;text-decoration:none;padding:14px 26px;border-radius:2px;font-weight:600;letter-spacing:0.04em;margin-top:20px`
+const brand = `font-family:Georgia,'Times New Roman',serif;color:#07366d`
 
-export function purchaseConfirmationEmail(fullName: string, purchaseLink: string) {
+export function purchaseConfirmationEmail(
+  fullName: string,
+  purchaseLink: string,
+  planName = "Chef Temmie Student Meal Plan",
+) {
+  const safeName = escapeHtml(planName)
   return {
-    subject: "Your Chef Temmie Student Meal Plan Access is Ready",
+    subject: `Your ${planName} request is confirmed`,
     html: `<div style="${baseStyle}"><div style="${card}">
-      <h1 style="font-size:20px;margin:0 0 16px">Access confirmed</h1>
-      <p style="line-height:1.6;margin:0 0 8px">Hi ${escapeHtml(fullName)},</p>
-      <p style="line-height:1.6;margin:0 0 8px">Your access to <strong>Chef Temmie Student Meal Plan</strong> has been created successfully.</p>
-      <p style="line-height:1.6;margin:0">Click below to view your purchase:</p>
-      <a href="${purchaseLink}" style="${btn}">View my purchase</a>
+      <p style="margin:0 0 22px;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#005bc0">Chef Temmie</p>
+      <h1 style="${brand};font-size:28px;font-weight:400;margin:0 0 16px;line-height:1.15">Your plan request is in.</h1>
+      <p style="line-height:1.7;margin:0 0 10px">Hi ${escapeHtml(fullName)},</p>
+      <p style="line-height:1.7;margin:0 0 10px">We have your request for the <strong>${safeName}</strong>.</p>
+      <p style="line-height:1.7;margin:0">Verify your email with a one-time code to open the plan in your library:</p>
+      <a href="${purchaseLink}" style="${btn}">Open my plans</a>
+      <p style="line-height:1.6;margin:24px 0 0;color:#707887;font-size:13px">There is no checkout and no payment step. Your access stays linked to this email address.</p>
     </div></div>`,
   }
 }
 
 export function otpEmail(otp: string) {
   return {
-    subject: "Your purchase access code",
+    subject: "Your Chef Temmie access code",
     html: `<div style="${baseStyle}"><div style="${card}">
-      <h1 style="font-size:20px;margin:0 0 16px">Your access code</h1>
-      <p style="line-height:1.6;margin:0 0 16px">Use the code below to access your meal plan.</p>
-      <div style="font-size:32px;font-weight:700;letter-spacing:8px;background:#eef2ff;color:#4338ca;text-align:center;padding:16px;border-radius:12px">${otp}</div>
-      <p style="line-height:1.6;margin:16px 0 0;color:#6b7280;font-size:14px">This code expires in 10 minutes.</p>
+      <p style="margin:0 0 22px;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#005bc0">Chef Temmie</p>
+      <h1 style="${brand};font-size:26px;font-weight:400;margin:0 0 16px">Your access code</h1>
+      <p style="line-height:1.7;margin:0 0 18px">Use the code below to open the plans linked to your email.</p>
+      <div style="font-size:32px;font-weight:700;letter-spacing:8px;background:#f8f9fc;border:1px solid #e8eaf0;color:#07366d;text-align:center;padding:18px;border-radius:2px">${otp}</div>
+      <p style="line-height:1.6;margin:18px 0 0;color:#707887;font-size:13px">This code expires in 10 minutes.</p>
     </div></div>`,
   }
 }

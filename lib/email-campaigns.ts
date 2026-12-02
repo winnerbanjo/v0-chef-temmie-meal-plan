@@ -130,7 +130,7 @@ function appendCampaignFooter(html: string, unsubscribeUrl: string) {
 <hr style="border:none;border-top:1px solid #e5e7eb;margin:32px 0 16px" />
 <p style="color:#6b7280;font-size:13px;line-height:1.5">
   You are receiving this because you subscribed to receive meal plans.<br />
-  Unsubscribe: <a href="${unsubscribeUrl}" style="color:#4338ca">${unsubscribeUrl}</a>
+  Unsubscribe: <a href="${unsubscribeUrl}" style="color:#2769b1">${unsubscribeUrl}</a>
 </p>`
 }
 

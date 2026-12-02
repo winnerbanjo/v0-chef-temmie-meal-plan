@@ -15,6 +15,13 @@
       "when": 1781172000000,
       "tag": "0001_email_campaigns",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796229050112,
+      "tag": "0002_nappy_korvac",
+      "breakpoints": true
     }
   ]
 }

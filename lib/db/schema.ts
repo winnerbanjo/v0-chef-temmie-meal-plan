@@ -65,6 +65,10 @@ export const products = pgTable("products", {
   imageUrl: text("image_url"),
   fileUrl: text("file_url"),
   isActive: boolean("is_active").notNull().default(true),
+  // Transactional welcome email, sent the moment this plan is granted.
+  welcomeEmailEnabled: boolean("welcome_email_enabled").notNull().default(false),
+  welcomeEmailSubject: text("welcome_email_subject"),
+  welcomeEmailHtml: text("welcome_email_html"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 })

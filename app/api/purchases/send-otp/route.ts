@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { eq, and } from "drizzle-orm"
+import { eq, and, gt, sql } from "drizzle-orm"
 import { db } from "@/lib/db"
 import { purchases, otps } from "@/lib/db/schema"
 import { sendOtpSchema } from "@/lib/validation"
@@ -29,6 +29,21 @@ export async function POST(req: Request) {
 
     if (!purchase) {
       return NextResponse.json({ error: "No purchase found for this email." }, { status: 404 })
+    }
+
+    // Throttle repeated requests per inbox so one address cannot burn through
+    // the transactional allowance during a launch spike.
+    const windowStart = new Date(Date.now() - 10 * 60 * 1000)
+    const [recent] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(otps)
+      .where(and(eq(otps.email, email), gt(otps.createdAt, windowStart)))
+
+    if ((recent?.count ?? 0) >= 3) {
+      return NextResponse.json(
+        { error: "Too many codes requested. Wait a few minutes and try again." },
+        { status: 429 },
+      )
     }
 
     const otp = generateOtp()

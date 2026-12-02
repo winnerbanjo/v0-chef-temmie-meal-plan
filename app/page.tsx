@@ -1,219 +1,103 @@
+import { Suspense } from "react"
 import Link from "next/link"
-import Image from "next/image"
-import { Check, ShieldCheck, Sparkles, Clock, BadgeCheck, ArrowRight } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { ArrowRight } from "lucide-react"
 import { SiteNavbar } from "@/components/site-navbar"
 import { SiteFooter } from "@/components/site-footer"
+import { AssetFrame } from "@/components/site/asset-frame"
+import { BrandMark } from "@/components/site/brand-mark"
+import { MeetTheChef } from "@/components/site/meet-the-chef"
+import { ProductPanel, ProductPanelSkeleton } from "@/components/site/product-panel"
+import { SectionHeading } from "@/components/site/section-heading"
 import { StarRating } from "@/components/star-rating"
-import { getActiveProduct } from "@/lib/products"
-import { formatPrice } from "@/lib/validation"
+import { getPlanCollection } from "@/lib/catalog"
+import { BRAND_BENEFITS, RATING, REVIEWS } from "@/lib/brand"
+import { getFeaturedVideos } from "@/lib/videos"
 
 export const dynamic = "force-dynamic"
 
-const INCLUDES = [
-  "Affordable meal ideas",
-  "Weekly student-friendly meal structure",
-  "Budget-conscious recipes",
-  "Easy-to-follow cooking guide",
-  "Access after email verification",
-]
-
-const REVIEWS = [
-  {
-    name: "Amara O.",
-    text: "I genuinely stopped wasting money on random takeout. The weekly structure makes grocery shopping so simple.",
-    rating: 5,
-  },
-  {
-    name: "Daniel K.",
-    text: "As a first-year student this was a lifesaver. The recipes are cheap but actually taste good.",
-    rating: 5,
-  },
-  {
-    name: "Priya S.",
-    text: "Clear, no fluff, and easy to follow. I cook more at home now and feel way better.",
-    rating: 4,
-  },
-]
-
-const FAQ = [
-  {
-    q: "How do I get access after buying?",
-    a: "After checkout we send an email with a link. Visit My Purchases, enter your email, and we'll send a one-time code to unlock your meal plan instantly.",
-  },
-  {
-    q: "Is this really free?",
-    a: "Yes, the Student Meal Plan is free right now. You only need to verify your email so we can link your access to you.",
-  },
-  {
-    q: "What format is the meal plan in?",
-    a: "It's a downloadable, easy-to-follow guide you can open on your phone or laptop and reference any time you cook.",
-  },
-  {
-    q: "Can I access it on multiple devices?",
-    a: "Absolutely. Your access is linked to your email, so you can verify and view it from any device.",
-  },
-]
-
-export default async function LandingPage() {
-  const product = await getActiveProduct()
-  const title = product?.title ?? "Chef Temmie Student Meal Plan"
-  const price = formatPrice(product?.price ?? 0, product?.currency ?? "USD")
-  const image = product?.imageUrl ?? "/meal-plan-cover.png"
+export default function HomePage() {
+  const videos = getFeaturedVideos()
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAFAF8]">
+    <div className="flex min-h-screen flex-col bg-paper">
       <SiteNavbar />
 
       <main className="flex-1">
-
-        <section className="relative overflow-hidden bg-[#FAFAF8]">
-          {/* Warm ambient blobs */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -top-32 -right-32 h-[540px] w-[540px] rounded-full opacity-30"
-            style={{
-              background:
-                "radial-gradient(circle, #F4A05A 0%, #F4A05A00 70%)",
-              filter: "blur(80px)",
-            }}
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute top-20 -left-20 h-[360px] w-[360px] rounded-full opacity-20"
-            style={{
-              background:
-                "radial-gradient(circle, #EFD9AE 0%, #EFD9AE00 70%)",
-              filter: "blur(60px)",
-            }}
-          />
-
-          <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 sm:px-8 lg:grid-cols-2 lg:py-24">
-            {/* Left */}
-            <div className="order-2 lg:order-1">
-              {/* Eyebrow badge */}
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#F0D9B5] bg-[#FEF9F0] px-3.5 py-1.5 text-xs font-semibold tracking-wide text-[#C17B2F] shadow-sm">
-                <Sparkles className="h-3.5 w-3.5" />
-                Digital meal plan
+        {/* Hero */}
+        <section className="relative overflow-hidden border-b border-line bg-ivory">
+          <div aria-hidden className="pointer-events-none absolute inset-0 textile opacity-50" />
+          <div className="shell relative grid gap-12 pt-10 pb-14 lg:grid-cols-12 lg:gap-10 lg:pt-16 lg:pb-20">
+            <div className="flex flex-col justify-center lg:col-span-6 xl:col-span-5">
+              <div className="rise flex items-center gap-3">
+                <BrandMark className="h-4 w-4" />
+                <p className="eyebrow text-terracotta">Meal plans &amp; shopping guides</p>
               </div>
 
-              <h1
-                className="font-heading text-pretty text-[2.6rem] font-bold leading-[1.1] tracking-tight text-[#1A1510] sm:text-5xl lg:text-[3.2rem]"
-                style={{ letterSpacing: "-0.03em" }}
-              >
-                {title}
+              <h1 className="rise rise-delay-1 mt-7 text-[clamp(2.85rem,6.4vw,5rem)] leading-[0.97]">
+                Making everyday meals <span className="italic text-brand-blue">a little easier.</span>
               </h1>
 
-              {/* Author */}
-              <div className="mt-5 flex items-center gap-3">
-                <Avatar className="h-10 w-10 ring-2 ring-[#F0D9B5] ring-offset-1 ring-offset-[#FAFAF8]">
-                  <AvatarFallback className="bg-[#F4A05A]/20 text-sm font-bold text-[#C17B2F]">
-                    TO
-                  </AvatarFallback>
-                </Avatar>
-                <div>
-                  <p className="text-sm font-semibold text-[#1A1510]">Temitayo Oyebanjo</p>
-                  <p className="text-xs text-[#7A6A55]">Creator &amp; home-cook coach</p>
-                </div>
-              </div>
-
-              {/* Stars + price */}
-              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
-                <div className="flex items-center gap-2">
-                  <StarRating rating={4.7} />
-                  <span className="text-sm font-semibold text-[#1A1510]">4.7</span>
-                  <span className="text-sm text-[#9A8A76]">(34 reviews)</span>
-                </div>
-                <span className="h-4 w-px bg-[#E2D5C3]" />
-                <span className="text-2xl font-bold tracking-tight text-[#1A1510]">{price}</span>
-              </div>
-
-              {/* Body copy */}
-              <p className="mt-5 max-w-md text-pretty text-[1.05rem] leading-[1.75] text-[#5C5043]">
-                Tired of guessing what to eat every day? This simple, student-friendly meal plan
-                shows you exactly what to cook, how to stretch your budget, and still enjoy every
-                bite.
+              <p className="rise rise-delay-2 lead mt-7 max-w-[28rem]">
+                Thoughtfully created meal plans and shopping guides to help you plan better, shop
+                smarter and enjoy your food.
               </p>
 
-              {/* CTAs */}
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Button
-
-                  size="lg"
-                  className="h-13 gap-2 rounded-2xl px-8 text-[0.95rem] font-semibold shadow-[0_8px_28px_rgba(196,120,40,0.28)] transition-all duration-200 hover:shadow-[0_12px_36px_rgba(196,120,40,0.38)] hover:-translate-y-0.5"
-                  style={{
-                    background: "linear-gradient(135deg,#E8922A 0%,#C97120 100%)",
-                    color: "#fff",
-                    border: "none",
-                  }}
+              <div className="rise rise-delay-2 mt-9 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
+                <Link href="/plans" className="btn btn-primary w-full sm:w-auto">
+                  Explore our plans
+                  <ArrowRight className="h-4 w-4" aria-hidden />
+                </Link>
+                <Link
+                  href="/about"
+                  className="group inline-flex items-center gap-2 py-3 text-[0.78rem] font-medium uppercase tracking-[0.16em] text-brand-navy"
                 >
-                  <Link className="flex items-center gap-2" href="/checkout">
-                    Buy Access
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-                <Button
-
-                  size="lg"
-                  variant="outline"
-                  className="h-13 rounded-2xl border-[#E2D5C3] bg-white px-8 text-[0.95rem] font-semibold text-[#5C5043] hover:bg-[#FEF9F0] hover:border-[#D4B896]"
-                >
-                  <Link href="#what-you-get">See what&apos;s inside</Link>
-                </Button>
+                  Meet Chef Temmie
+                  <span className="h-px w-6 bg-brand-navy/40 transition-all duration-300 group-hover:w-9 group-hover:bg-brand-blue" />
+                </Link>
               </div>
 
-              {/* Trust pills */}
-              <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-sm text-[#7A6A55]">
-                <span className="flex items-center gap-1.5">
-                  <ShieldCheck className="h-4 w-4 text-emerald-500" />
-                  Email-verified access
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <Clock className="h-4 w-4 text-[#C17B2F]" />
-                  Instant delivery
-                </span>
-              </div>
+              <dl className="mt-12 grid max-w-md grid-cols-3 border-t border-brand-navy/15 pt-5">
+                {[
+                  { label: "Access", value: "Email-verified" },
+                  { label: "Checkout", value: "None needed" },
+                  { label: "Plans", value: "In one library" },
+                ].map((item) => (
+                  <div key={item.label} className="pr-4">
+                    <dt className="text-[0.6rem] uppercase tracking-[0.18em] text-muted-ink">
+                      {item.label}
+                    </dt>
+                    <dd className="mt-1.5 text-[0.9rem] text-charcoal">{item.value}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
 
-            {/* Right — product image */}
-            <div className="order-1 lg:order-2">
-              <div className="relative mx-auto max-w-md">
-                {/* Glow ring */}
+            <div className="lg:col-span-6 xl:col-span-7">
+              <div className="relative mx-auto max-w-xl lg:ml-auto lg:mr-0">
                 <div
                   aria-hidden
-                  className="absolute -inset-4 rounded-[2.5rem] opacity-60"
-                  style={{
-                    background:
-                      "radial-gradient(circle, #F4A05A55 0%, transparent 70%)",
-                    filter: "blur(24px)",
-                  }}
+                  className="arch pointer-events-none absolute -inset-x-3 -top-3 bottom-8 border border-ochre/50"
                 />
-                <div className="relative overflow-hidden rounded-[2rem] border border-[#EAD9C4] bg-white shadow-[0_24px_60px_rgba(90,55,20,0.14)]">
-                  <Image
-                    src={image || "/placeholder.svg"}
-                    alt={`${title} cover`}
-                    width={640}
-                    height={640}
+                <div className="arch relative overflow-hidden border border-brand-navy/15 bg-paper">
+                  <AssetFrame
+                    src="/chef-temmie.jpg"
+                    alt="Portrait of Chef Temmie, the creator behind the meal plans and shopping guides"
+                    label="Portrait"
+                    placeholderTitle="Portrait of Chef Temmie to be supplied"
+                    aspect="4 / 5"
                     priority
-                    className="aspect-square w-full object-cover"
+                    sizes="(max-width: 1024px) 100vw, 55vw"
                   />
-                  {/* Card footer */}
-                  <div className="flex items-center justify-between gap-3 border-t border-[#EAD9C4] bg-white px-5 py-4">
-                    <div className="flex items-center gap-2">
-                      <BadgeCheck className="h-5 w-5 text-[#C17B2F]" />
-                      <span className="text-sm font-semibold text-[#1A1510]">Verified creator product</span>
-                    </div>
-                    <span className="rounded-full bg-[#FEF3E2] px-3 py-0.5 text-sm font-bold text-[#C17B2F]">
-                      {price}
-                    </span>
+                </div>
+
+                <div className="relative -mt-10 ml-4 flex max-w-[17rem] items-center gap-3 border border-line bg-paper p-4 shadow-[0_10px_30px_rgba(18,61,112,0.08)] sm:ml-6">
+                  <BrandMark className="h-5 w-5 shrink-0" />
+                  <div>
+                    <p className="text-[0.58rem] uppercase tracking-[0.2em] text-muted-ink">
+                      The chef
+                    </p>
+                    <p className="mt-1 text-[0.9rem] text-charcoal">Temitayo Oyebanjo</p>
+                    <p className="text-[0.72rem] text-muted-ink">Creator &amp; home-cook coach</p>
                   </div>
                 </div>
               </div>
@@ -221,204 +105,285 @@ export default async function LandingPage() {
           </div>
         </section>
 
-
-        <section className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
-          <div className="rounded-[1.75rem] border border-[#EAD9C4] bg-white px-8 py-9 shadow-sm sm:px-10">
-            <p className="mb-1 text-xs font-bold uppercase tracking-[0.14em] text-[#C17B2F]">
-              Why it works
-            </p>
-            <h2 className="font-heading text-2xl font-bold tracking-tight text-[#1A1510]">
-              Stop guessing. Start cooking.
-            </h2>
-            <p className="mt-3 max-w-2xl text-pretty leading-relaxed text-[#5C5043]">
-              This plan removes the daily &quot;what should I eat?&quot; stress. You get a clear weekly
-              structure, affordable recipes, and a simple cooking guide designed around a real student
-              budget &mdash; so you eat better without overspending.
+        {/* Statement band */}
+        <section className="relative overflow-hidden bg-brand-navy text-ivory">
+          <div aria-hidden className="pointer-events-none absolute inset-0 textile-dark opacity-60" />
+          <div className="shell relative grid gap-6 py-12 lg:grid-cols-12 lg:items-center lg:gap-10 lg:py-16">
+            <p className="eyebrow text-ochre lg:col-span-3">The idea</p>
+            <p className="font-heading text-[1.6rem] leading-[1.25] text-ivory sm:text-[2rem] lg:col-span-9 lg:text-[2.15rem]">
+              Good food should not need a spreadsheet. Plan the week, shop once, and cook without
+              thinking twice.
             </p>
           </div>
         </section>
 
+        {/* Collection — rendered from the products table */}
+        <section id="plans" className="border-b border-line">
+          <div className="shell py-16 lg:py-24">
+            <SectionHeading
+              index="02"
+              eyebrow="The collection"
+              title="Plans for the week you actually have."
+              description="Everything here is built for real kitchens and real budgets. Each plan is requested on its own, so you only take what you will use."
+            />
 
-        <section id="what-you-get" className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
-          <div className="grid items-start gap-10 lg:grid-cols-2">
-            <div>
-              <p className="mb-1 text-xs font-bold uppercase tracking-[0.14em] text-[#C17B2F]">
-                Included
+            <Suspense fallback={<CollectionSkeleton />}>
+              <Collection />
+            </Suspense>
+          </div>
+        </section>
+
+        <MeetTheChef videos={videos} />
+
+        {/* Brand story */}
+        <section className="border-b border-line">
+          <div className="shell grid gap-12 py-16 lg:grid-cols-12 lg:gap-14 lg:py-24">
+            <div className="lg:col-span-5">
+              <div className="relative">
+                <div aria-hidden className="absolute -left-3 -top-3 h-24 w-24 border-l border-t border-terracotta/50" />
+                <div className="media border border-line">
+                  <AssetFrame
+                    src="/chef-temmie-kitchen.jpg"
+                    alt="Chef Temmie at work in her kitchen"
+                    label="In the kitchen"
+                    placeholderTitle="Kitchen photograph to be supplied"
+                    aspect="1 / 1"
+                    sizes="(max-width: 1024px) 100vw, 40vw"
+                  />
+                </div>
+              </div>
+              <p className="mt-4 flex items-center gap-2 text-[0.65rem] uppercase tracking-[0.18em] text-muted-ink">
+                <span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden />
+                Photographs from the Chef Temmie kitchen
               </p>
-              <h2 className="font-heading text-2xl font-bold tracking-tight text-[#1A1510] sm:text-3xl">
-                What you get
-              </h2>
-              <p className="mt-2 text-[#7A6A55]">Everything you need to eat well this semester.</p>
-              <ul className="mt-6 space-y-3">
-                {INCLUDES.map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-start gap-3.5 rounded-2xl border border-[#EAD9C4] bg-white px-5 py-4 shadow-[0_1px_4px_rgba(90,55,20,0.06)] transition-shadow hover:shadow-[0_4px_16px_rgba(90,55,20,0.09)]"
-                  >
-                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200">
-                      <Check className="h-3.5 w-3.5" />
-                    </span>
-                    <span className="font-medium text-[#1A1510]">{item}</span>
-                  </li>
-                ))}
-              </ul>
             </div>
 
-            <div className="overflow-hidden rounded-[1.75rem] border border-[#EAD9C4] bg-white shadow-[0_8px_32px_rgba(90,55,20,0.10)]">
-              <Image
-                src="/meal-plan-preview.png"
-                alt="Preview of the weekly meal plan layout"
-                width={720}
-                height={540}
-                className="w-full object-cover"
-              />
-              <div className="border-t border-[#EAD9C4] px-6 py-5">
-                <p className="text-sm font-semibold text-[#1A1510]">A clean weekly layout</p>
-                <p className="mt-1 text-sm text-[#7A6A55]">
-                  Know exactly what to cook each day, with budget-friendly ingredients.
+            <div className="flex flex-col justify-center lg:col-span-6 lg:col-start-7">
+              <p className="eyebrow text-terracotta">04 — The chef</p>
+              <h2 className="mt-5 text-[clamp(2rem,4.2vw,3.1rem)] leading-[1.04]">
+                Cooked by a real person, for real weeks.
+              </h2>
+
+              <div className="mt-6 space-y-4 text-[1rem] leading-[1.75] text-muted-ink">
+                <p>
+                  Chef Temmie is Temitayo Oyebanjo — the home cook and cooking coach behind these
+                  plans. She builds them the way she cooks: simple, budget-aware and centred on meals
+                  you will actually want to make again.
                 </p>
+                <p>
+                  Her work is made for students: people cooking on their own, often for the first
+                  time, and usually on a budget that does not leave room for wasted food. The plans
+                  are there to take the friction out of that week.
+                </p>
+              </div>
+
+              <div className="mt-8 flex items-center gap-4 border-t border-line pt-6">
+                <BrandMark className="h-5 w-5" />
+                <p className="font-heading text-[1.35rem] italic text-brand-navy">Temitayo</p>
+                <span className="h-px flex-1 bg-line" aria-hidden />
+                <Link href="/about" className="text-link">
+                  Read her story
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                </Link>
               </div>
             </div>
           </div>
         </section>
 
+        {/* Benefits */}
+        <section className="border-b border-line bg-ivory">
+          <div className="shell py-16 lg:py-24">
+            <SectionHeading
+              index="05"
+              eyebrow="Why it helps"
+              title="Less friction between you and a good meal."
+              description="The plans are not about doing more. They are about removing the small decisions that make cooking feel like effort."
+            />
 
-        <section className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
-          <div className="flex items-end justify-between gap-4">
-            <div>
-              <p className="mb-1 text-xs font-bold uppercase tracking-[0.14em] text-[#C17B2F]">
-                Reviews
-              </p>
-              <h2 className="font-heading text-2xl font-bold tracking-tight text-[#1A1510] sm:text-3xl">
-                Loved by students
-              </h2>
-            </div>
-            <div className="flex items-center gap-2">
-              <StarRating rating={4.7} />
-              <span className="text-sm text-[#9A8A76]">4.7 / 5</span>
-            </div>
-          </div>
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {REVIEWS.map((r) => (
-              <figure
-                key={r.name}
-                className="flex flex-col rounded-2xl border border-[#EAD9C4] bg-white p-6 shadow-[0_2px_12px_rgba(90,55,20,0.07)]"
-              >
-                <StarRating rating={r.rating} />
-                <blockquote className="mt-3 flex-1 text-pretty text-[0.95rem] leading-relaxed text-[#2E2518]">
-                  &ldquo;{r.text}&rdquo;
-                </blockquote>
-                <figcaption className="mt-5 flex items-center gap-2.5 border-t border-[#F0E6D3] pt-4">
-                  <Avatar className="h-8 w-8 ring-1 ring-[#F0D9B5]">
-                    <AvatarFallback className="bg-[#FEF3E2] text-xs font-bold text-[#C17B2F]">
-                      {r.name.slice(0, 2)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <span className="text-sm font-semibold text-[#1A1510]">{r.name}</span>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
-
-
-        <section className="mx-auto max-w-3xl px-5 py-8 sm:px-8">
-          <p className="mb-1 text-center text-xs font-bold uppercase tracking-[0.14em] text-[#C17B2F]">
-            FAQ
-          </p>
-          <h2 className="text-center font-heading text-2xl font-bold tracking-tight text-[#1A1510] sm:text-3xl">
-            Frequently asked questions
-          </h2>
-          <div className="mt-8 overflow-hidden rounded-[1.75rem] border border-[#EAD9C4] bg-white shadow-sm">
-            {/*@ts-expect-error asChild prop is not recognized by the Accordion component */}
-            <Accordion type="single" collapsible className="w-full divide-y divide-[#EAD9C4]">
-              {FAQ.map((item, i) => (
-                <AccordionItem key={item.q} value={`item-${i}`} className="border-none px-6">
-                  <AccordionTrigger className="py-5 text-left text-[0.95rem] font-semibold text-[#1A1510] hover:no-underline hover:text-[#C17B2F]">
-                    {item.q}
-                  </AccordionTrigger>
-                  <AccordionContent className="pb-5 text-[0.9rem] leading-relaxed text-[#5C5043]">
-                    {item.a}
-                  </AccordionContent>
-                </AccordionItem>
+            <div className="mt-14 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
+              {BRAND_BENEFITS.map((benefit) => (
+                <div key={benefit.index} className="border-t border-brand-navy/15 pt-5">
+                  <p className="index-mark">{benefit.index}</p>
+                  <h3 className="mt-5 text-[1.35rem] leading-[1.15]">{benefit.title}</h3>
+                  <p className="mt-3 text-[0.9rem] leading-[1.7] text-muted-ink">{benefit.body}</p>
+                </div>
               ))}
-            </Accordion>
+            </div>
           </div>
         </section>
 
+        {/* Testimonials */}
+        <section className="relative overflow-hidden border-b border-line">
+          <div className="shell py-16 lg:py-24">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="eyebrow text-terracotta">
+                  <span className="mr-3 text-[0.6rem] tracking-[0.24em]">06</span>
+                  From the students
+                </p>
+                <h2 className="mt-4 text-[clamp(2rem,4.2vw,3.35rem)] leading-[1.03]">
+                  Loved by students.
+                </h2>
+              </div>
+              <div className="flex items-center gap-3 sm:pb-2">
+                <StarRating rating={RATING.score} />
+                <span className="text-[0.8rem] text-muted-ink">
+                  {RATING.score} / 5 · {RATING.count} reviews
+                </span>
+              </div>
+            </div>
 
-        <section className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
-          <div
-            className="relative overflow-hidden rounded-[2rem] px-7 py-14 text-center sm:px-12"
-            style={{
-              background: "linear-gradient(145deg, #C97120 0%, #E8922A 45%, #D4832A 100%)",
-            }}
-          >
-            {/* Subtle inner highlight */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  "radial-gradient(ellipse at 30% 20%, rgba(255,255,255,0.18) 0%, transparent 55%)",
-              }}
-            />
-            {/* Decorative grain texture overlay */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0 opacity-[0.04]"
-              style={{
-                backgroundImage:
-                  "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
-                backgroundSize: "200px 200px",
-              }}
-            />
+            <div className="mt-12 grid gap-10 lg:grid-cols-3 lg:gap-0">
+              {REVIEWS.map((review, i) => (
+                <figure
+                  key={review.name}
+                  className={
+                    "flex flex-col border-t border-brand-navy/15 pt-6 lg:px-8 lg:first:pl-0 lg:last:pr-0 " +
+                    (i > 0 ? "lg:border-l lg:border-l-line" : "")
+                  }
+                >
+                  <div className="flex items-center justify-between">
+                    <StarRating rating={review.rating} />
+                    <span className="font-heading text-[1.6rem] leading-none text-terracotta">
+                      &ldquo;
+                    </span>
+                  </div>
+                  <blockquote className="mt-5 flex-1 text-[1.02rem] leading-[1.7] text-charcoal">
+                    {review.text}
+                  </blockquote>
+                  <figcaption className="mt-6 flex items-center gap-3 text-[0.68rem] uppercase tracking-[0.18em] text-muted-ink">
+                    <span className="h-px w-5 bg-terracotta/60" aria-hidden />
+                    {review.name}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
 
-            <div className="relative">
-              <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-white/70">
-                Get started today
-              </p>
-              <h2 className="font-heading text-balance text-2xl font-bold tracking-tight text-white sm:text-[2rem]">
-                Ready to eat better on a student budget?
+        {/* Final CTA */}
+        <section className="relative overflow-hidden bg-[#a9552f] text-ivory">
+          <div aria-hidden className="pointer-events-none absolute inset-0 textile-dark opacity-50" />
+          <div className="shell relative grid gap-10 py-16 lg:grid-cols-12 lg:items-end lg:gap-12 lg:py-24">
+            <div className="lg:col-span-8">
+              <div className="flex items-center gap-3">
+                <BrandMark className="h-4 w-4 text-ochre" />
+                <p className="eyebrow text-ivory/70">Start here</p>
+              </div>
+              <h2 className="mt-6 text-[clamp(2.3rem,5vw,3.9rem)] leading-[1.02] text-ivory">
+                Start with the plan that fits your week.
               </h2>
-              <p className="mx-auto mt-3 max-w-md text-pretty leading-relaxed text-white/80">
-                Get instant access to the Chef Temmie Student Meal Plan.
+              <p className="mt-5 max-w-lg text-[1.02rem] leading-[1.7] text-ivory/85">
+                Request one plan, or come back for the other when you are ready. There is no cart,
+                no checkout and no pressure.
               </p>
-              <Button
-
-                size="lg"
-                className="mt-8 h-13 gap-2 rounded-2xl bg-white px-9 text-[0.95rem] font-bold text-[#C17B2F] shadow-[0_8px_28px_rgba(0,0,0,0.18)] transition-all duration-200 hover:bg-[#FEF9F0] hover:-translate-y-0.5 hover:shadow-[0_12px_36px_rgba(0,0,0,0.22)]"
-              >
-                <Link href="/checkout" className="flex items-center gap-2" >
-                  Buy Access &middot; {price}
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
+            </div>
+            <div className="flex flex-col gap-3 lg:col-span-4">
+              <Link href="/plans" className="btn btn-light w-full">
+                Explore the collection
+                <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+              <Link href="/request" className="btn btn-ghost-light w-full">
+                Request a plan
+              </Link>
             </div>
           </div>
         </section>
       </main>
 
-      <SiteFooter />
-
-
-      <div className="sticky bottom-0 z-30 border-t border-[#EAD9C4] bg-white/95 p-3 backdrop-blur-xl lg:hidden">
-        <Button
-
-          size="lg"
-          className="h-12 w-full gap-2 rounded-xl text-[0.95rem] font-bold shadow-[0_4px_16px_rgba(196,120,40,0.24)]"
-          style={{
-            background: "linear-gradient(135deg,#E8922A 0%,#C97120 100%)",
-            color: "#fff",
-            border: "none",
-          }}
-        >
-          <Link href="/checkout" className="flex items-center gap-2" >
-            Buy Access &middot; {price}
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </Button>
-      </div>
+      <Suspense fallback={<SiteFooter />}>
+        <FooterWithPlans />
+      </Suspense>
     </div>
   )
+}
+
+async function Collection() {
+  const { plans, status } = await getPlanCollection()
+
+  if (status === "error") {
+    return (
+      <div className="mt-14 border border-line bg-ivory p-8 sm:p-12">
+        <p className="index-mark">Paused</p>
+        <h3 className="mt-5 max-w-lg text-[1.9rem] leading-[1.1] sm:text-[2.3rem]">
+          We could not load the collection just now.
+        </h3>
+        <p className="mt-3 max-w-md text-[0.94rem] leading-[1.7] text-muted-ink">
+          The collection is temporarily unavailable. Try again in a moment, or write to
+          hello@cheftemmie.com and we will help.
+        </p>
+        <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+          <Link href="/" className="btn btn-primary">
+            Try again
+          </Link>
+          <Link href="/contact" className="btn btn-outline">
+            Contact
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
+  if (status === "empty" || plans.length === 0) {
+    return (
+      <div className="mt-14 grid gap-0 border border-line bg-ivory lg:grid-cols-12">
+        <div className="relative min-h-[260px] overflow-hidden border-b border-line lg:col-span-5 lg:border-b-0 lg:border-r">
+          <div aria-hidden className="arch absolute -bottom-16 left-1/2 h-[320px] w-[240px] -translate-x-1/2 border border-ochre/50" />
+          <div className="relative flex h-full flex-col justify-between p-7">
+            <BrandMark className="h-6 w-6" />
+            <p className="font-heading text-[2rem] leading-[1.05] text-brand-navy">
+              The kitchen is
+              <br />
+              restocking.
+            </p>
+          </div>
+        </div>
+        <div className="p-7 sm:p-10 lg:col-span-7">
+          <p className="index-mark">No plans published</p>
+          <h3 className="mt-5 max-w-md text-[1.9rem] leading-[1.1] sm:text-[2.2rem]">
+            New plans will appear here as soon as they are live.
+          </h3>
+          <p className="mt-3 max-w-md text-[0.94rem] leading-[1.7] text-muted-ink">
+            The collection is published from the studio, so this page never shows anything that is
+            not actually available. Check back shortly, or say hello and we will tell you when the
+            next plan lands.
+          </p>
+          <div className="mt-7">
+            <Link href="/contact" className="btn btn-outline">
+              Say hello
+            </Link>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="mt-14 grid gap-14 lg:mt-20 lg:grid-cols-2 lg:gap-12">
+      {plans.map((plan, i) => (
+        <ProductPanel
+          key={plan.id}
+          plan={plan}
+          index={i}
+          aspect={i % 2 === 0 ? "4 / 3" : "4 / 5"}
+          priority={i === 0}
+          className={i % 2 === 1 ? "lg:mt-20" : undefined}
+        />
+      ))}
+    </div>
+  )
+}
+
+function CollectionSkeleton() {
+  return (
+    <div className="mt-14 grid gap-14 lg:mt-20 lg:grid-cols-2 lg:gap-12" aria-hidden>
+      <ProductPanelSkeleton />
+      <ProductPanelSkeleton className="lg:mt-20" />
+    </div>
+  )
+}
+
+async function FooterWithPlans() {
+  const { plans } = await getPlanCollection()
+  return <SiteFooter plans={plans.map((plan) => ({ slug: plan.slug, title: plan.title }))} />
 }

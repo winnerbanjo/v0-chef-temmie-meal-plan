@@ -21,9 +21,14 @@ export function LogoutButton() {
   }
 
   return (
-    <Button variant="outline" onClick={logout} disabled={loading} className="gap-2 rounded-xl bg-transparent">
-      {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
-      Log out
+    <Button
+      variant="outline"
+      onClick={logout}
+      disabled={loading}
+      className="h-10 gap-2 border-line bg-transparent px-4 text-[0.65rem] uppercase tracking-[0.14em]"
+    >
+      {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LogOut className="h-3.5 w-3.5" />}
+      Sign out
     </Button>
   )
 }

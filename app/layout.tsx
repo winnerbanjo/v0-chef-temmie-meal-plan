@@ -1,28 +1,34 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono, Fraunces } from 'next/font/google'
+import { DM_Sans, DM_Serif_Display } from 'next/font/google'
 import { Toaster } from '@/components/ui/sonner'
 import './globals.css'
 
-const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
-})
-const fraunces = Fraunces({
-  variable: '--font-heading',
+const dmSans = DM_Sans({
+  variable: '--font-dm-sans',
   subsets: ['latin'],
   display: 'swap',
 })
 
+const dmSerif = DM_Serif_Display({
+  variable: '--font-dm-serif',
+  subsets: ['latin'],
+  weight: '400',
+  style: ['normal', 'italic'],
+  display: 'swap',
+})
+
 export const viewport: Viewport = {
-  themeColor: '#4338ca',
+  themeColor: '#123D70',
 }
 
 export const metadata: Metadata = {
-  title: 'Chef Temmie Student Meal Plan — Eat well on a student budget',
+  title: {
+    default: 'Chef Temmie — Meal plans and shopping guides that make the week easier',
+    template: '%s — Chef Temmie',
+  },
   description:
-    'A simple, student-friendly meal plan that shows you exactly what to cook, how to stretch your budget, and still enjoy every bite. Get instant access after email verification.',
+    'Thoughtfully created meal plans and shopping guides by Chef Temmie, made to help students plan better, shop smarter and enjoy their food.',
   generator: 'v0.app',
 }
 
@@ -32,7 +38,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} bg-background`}>
+    <html lang="en" className={`${dmSans.variable} ${dmSerif.variable} bg-paper`}>
       <body className="font-sans antialiased">
         {children}
         <Toaster richColors position="top-center" />

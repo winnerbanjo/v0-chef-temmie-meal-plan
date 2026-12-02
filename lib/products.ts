@@ -4,6 +4,7 @@ import { products } from "@/lib/db/schema";
 
 export type Product = typeof products.$inferSelect;
 
+/** Legacy single-product helper, retained for compatibility. */
 export async function getActiveProduct(): Promise<Product | null> {
   try {
     const [product] = await db
