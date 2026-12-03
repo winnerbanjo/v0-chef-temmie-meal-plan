@@ -160,20 +160,41 @@ export default function HomePage() {
 
             <div className="flex flex-col justify-center lg:col-span-6 lg:col-start-7">
               <p className="eyebrow text-terracotta">04 — The chef</p>
-              <h2 className="mt-5 text-[clamp(2rem,4.2vw,3.1rem)] leading-[1.04]">
-                Cooked by a real person, for real weeks.
+              <h2 className="mt-5 text-[clamp(1.9rem,3.8vw,2.9rem)] leading-[1.08]">
+                Food, made with creativity, knowledge and a whole lot of heart.
               </h2>
 
-              <div className="mt-6 space-y-4 text-[1rem] leading-[1.75] text-muted-ink">
-                <p>
-                  Chef Temmie is Temitayo Oyebanjo — the home cook and cooking coach behind these
-                  plans. She builds them the way she cooks: simple, budget-aware and centred on meals
-                  you will actually want to make again.
+              <div className="mt-6 space-y-4 text-[0.98rem] leading-[1.75] text-muted-ink">
+                <p className="font-heading text-[1.25rem] leading-[1.5] text-brand-navy sm:text-[1.4rem]">
+                  Chef Temmie is Temitayo Oyebanjo — a food creator, recipe developer and cooking
+                  coach passionate about making food exciting, accessible and enjoyable.
                 </p>
                 <p>
-                  Her work is made for students: people cooking on their own, often for the first
-                  time, and usually on a budget that does not leave room for wasted food. The plans
-                  are there to take the friction out of that week.
+                  Through her work, she brings together creativity, practical cooking and a deep
+                  appreciation for food. From everyday home-cooked meals and Nigerian food inspiration
+                  to creative recipes, food education and kitchen experiments, she makes cooking
+                  something people can connect with, learn from and enjoy.
+                </p>
+                <p>
+                  With a background in Microbiology and a genuine curiosity about food, she also
+                  brings a thoughtful perspective to what happens beyond the plate, making food
+                  science, safety and kitchen knowledge easier to understand and apply.
+                </p>
+                <p>
+                  Beyond the kitchen, Chef Temmie shares glimpses of her lifestyle, personal
+                  experiences, travels, family moments and the little things that make everyday life
+                  interesting. Her content reflects a personality that goes beyond food, allowing her
+                  audience to connect with the person behind the recipes.
+                </p>
+                <p>
+                  Her approach is simple: good food doesn’t have to be complicated, cooking should
+                  feel less intimidating, and there’s always room to be creative in the kitchen.
+                </p>
+                <p>
+                  Whether she’s developing a new recipe, reinventing a familiar dish, sharing practical
+                  kitchen knowledge, exploring new experiences or simply letting her audience into her
+                  everyday life, Chef Temmie’s goal is to inspire people to live, eat and experience
+                  life a little more joyfully.
                 </p>
               </div>
 
