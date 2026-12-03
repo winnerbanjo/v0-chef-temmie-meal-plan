@@ -13,6 +13,7 @@ import {
   accessLabel,
   descriptionParagraphs,
   getPlanBySlug,
+  isFestivePlan,
   planIndex,
   shortDescription,
 } from "@/lib/catalog"
@@ -85,6 +86,7 @@ export default async function PlanPage({
   const index = plans.findIndex((item) => item.id === plan.id)
   const others = plans.filter((item) => item.id !== plan.id)
   const footerPlans = plans.map((item) => ({ slug: item.slug, title: item.title }))
+  const festive = isFestivePlan(plan.slug)
 
   return (
     <div className="flex min-h-screen flex-col bg-paper">
@@ -106,12 +108,20 @@ export default async function PlanPage({
               <div className="flex flex-col justify-center lg:col-span-6">
                 <div className="flex items-center gap-3">
                   <BrandMark className="h-4 w-4" />
-                  <p className="eyebrow text-terracotta">
-                    {planIndex(Math.max(index, 0))} — Digital plan
+                  <p className={`eyebrow ${festive ? "text-christmas" : "text-terracotta"}`}>
+                    {planIndex(Math.max(index, 0))} — {festive ? "Christmas edition" : "Digital plan"}
                   </p>
                 </div>
 
-                <h1 className="mt-6 text-[clamp(2.5rem,5.2vw,4.2rem)] leading-[1]">{plan.title}</h1>
+                <h1
+                  className={`mt-6 text-[clamp(2.5rem,5.2vw,4.2rem)] leading-[1]${festive ? " title-festive" : ""}`}
+                >
+                  {plan.title}
+                </h1>
+
+                {festive ? (
+                  <span aria-hidden className="festive-rule mt-6 block h-[3px] w-28" />
+                ) : null}
 
                 {shortDescription(plan.description) ? (
                   <p className="lead mt-6 max-w-lg">{shortDescription(plan.description)}</p>
@@ -169,8 +179,10 @@ export default async function PlanPage({
                   <p className="text-[0.62rem] uppercase tracking-[0.18em] text-muted-ink">
                     Chef Temmie · {plan.title}
                   </p>
-                  <p className="text-[0.62rem] uppercase tracking-[0.18em] text-terracotta">
-                    Studio edition
+                  <p
+                    className={`text-[0.62rem] uppercase tracking-[0.18em] ${festive ? "text-christmas" : "text-terracotta"}`}
+                  >
+                    {festive ? "Christmas edition" : "Studio edition"}
                   </p>
                 </div>
               </div>

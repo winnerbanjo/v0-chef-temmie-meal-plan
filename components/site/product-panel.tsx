@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react"
 import { PlanImage } from "@/components/site/plan-image"
 import {
   accessLabel,
+  isFestivePlan,
   planIndex,
   shortDescription,
   type Plan,
@@ -23,6 +24,7 @@ export function ProductPanel({
   className?: string
 }) {
   const summary = shortDescription(plan.description)
+  const festive = isFestivePlan(plan.slug)
 
   return (
     <article className={cn("group flex flex-col", className)}>
@@ -43,11 +45,24 @@ export function ProductPanel({
 
       <div className="flex items-center justify-between gap-4 border-b border-line py-4">
         <p className="index-mark">{planIndex(index)}</p>
-        <p className="text-[0.62rem] uppercase tracking-[0.2em] text-muted-ink">Digital plan</p>
+        <p className="text-[0.62rem] uppercase tracking-[0.2em] text-muted-ink">
+          {festive ? "Christmas edition" : "Digital plan"}
+        </p>
       </div>
 
-      <h3 className="mt-5 text-[clamp(1.6rem,1.2rem+1.6vw,2.15rem)] leading-[1.08] sm:mt-6">
-        <Link href={`/plans/${plan.slug}`} className="transition-colors hover:text-brand-blue">
+      <h3
+        className={cn(
+          "mt-5 text-[clamp(1.6rem,1.2rem+1.6vw,2.15rem)] leading-[1.08] sm:mt-6",
+          festive && "title-festive",
+        )}
+      >
+        <Link
+          href={`/plans/${plan.slug}`}
+          className={cn(
+            "transition-colors",
+            festive ? "hover:text-christmas-deep" : "hover:text-brand-blue",
+          )}
+        >
           {plan.title}
         </Link>
       </h3>

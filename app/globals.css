@@ -24,6 +24,8 @@
   --color-ochre-soft: #f7efdc;
   --color-leaf: #65734d;
   --color-leaf-soft: #eef0e7;
+  --color-christmas: #b3121f;
+  --color-christmas-deep: #7c0d16;
 
   /* Semantic tokens */
   --color-background: var(--background);
@@ -240,6 +242,21 @@
 
   .index-mark {
     @apply text-[0.625rem] font-medium tracking-[0.22em] text-terracotta;
+  }
+
+  /* Seasonal edition accents */
+  .title-festive {
+    color: var(--color-christmas);
+    text-shadow: 0 1px 0 rgb(255 255 255 / 0.5);
+  }
+
+  .festive-rule {
+    background-image: linear-gradient(
+      90deg,
+      var(--color-christmas) 0 58%,
+      var(--color-ochre) 58% 78%,
+      var(--color-leaf) 78% 100%
+    );
   }
 
   .media {

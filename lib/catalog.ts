@@ -66,6 +66,11 @@ export function accessLabel(plan: Pick<Plan, "price">) {
     : "Request by email · Email-verified access"
 }
 
+/** Seasonal plans get the Christmas accent treatment on the storefront. */
+export function isFestivePlan(slug: string) {
+  return slug.includes("christmas") || slug.includes("shopping-list")
+}
+
 export function descriptionParagraphs(description: string | null) {
   if (!description) return []
   return description
