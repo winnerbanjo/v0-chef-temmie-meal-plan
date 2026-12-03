@@ -5,6 +5,8 @@
     "scripts": {
         "dev": "next dev",
         "build": "next build",
+        "vercel-build": "node scripts/migrate-deploy.mjs && next build",
+        "db:migrate:deploy": "node scripts/migrate-deploy.mjs",
         "start": "next start",
         "db:push": "drizzle-kit push",
         "db:migrate": "drizzle-kit migrate",
