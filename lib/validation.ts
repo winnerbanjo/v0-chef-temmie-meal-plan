@@ -36,6 +36,37 @@ export const emailCampaignSchema = z.object({
   body: z.string().trim().min(10, "Campaign body is required"),
 })
 
+const planAssetUrl = z
+  .string()
+  .trim()
+  .max(2048, "URL is too long")
+  .refine(
+    (value) => value === "" || value.startsWith("/") || /^https?:\/\//i.test(value),
+    "Use a full https:// URL or a path starting with /",
+  )
+  .optional()
+  .default("")
+
+export const adminPlanSchema = z.object({
+  id: z.number().int().positive().optional(),
+  title: z.string().trim().min(2, "Plan name is required").max(160, "Plan name is too long"),
+  slug: z
+    .string()
+    .trim()
+    .min(2, "Slug is required")
+    .max(160, "Slug is too long")
+    .regex(
+      /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+      "Use lowercase letters, numbers and single hyphens",
+    ),
+  description: z.string().trim().max(20_000, "Description is too long").optional().default(""),
+  price: z.number().int("Price must be a whole number of cents").min(0).max(100_000_000),
+  currency: z.enum(["USD", "NGN", "GBP", "EUR"]).default("USD"),
+  imageUrl: planAssetUrl,
+  fileUrl: planAssetUrl,
+  isActive: z.boolean().default(true),
+})
+
 export const welcomeEmailSchema = z
   .object({
     productId: z.number().int().positive("Choose a plan"),

@@ -12,6 +12,7 @@ import {
   LogOut,
   Mail,
   MailCheck,
+  Package,
   ShoppingBag,
   UserCheck,
   Users,
@@ -30,6 +31,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Textarea } from "@/components/ui/textarea"
+import { AdminPlans } from "@/components/admin-plans"
 import { AdminWelcomeEmails } from "@/components/admin-welcome-emails"
 import { cn } from "@/lib/utils"
 
@@ -116,6 +118,7 @@ const STAT_CARDS = [
 const SECTIONS = [
   { key: "users", label: "Customers", icon: Users, hint: "Who you are cooking for" },
   { key: "purchases", label: "Requests", icon: ShoppingBag, hint: "Access granted, by plan" },
+  { key: "plans", label: "Plans", icon: Package, hint: "Catalogue, files and images" },
   { key: "campaigns", label: "Campaigns", icon: Mail, hint: "Email delivery" },
   {
     key: "welcome",
@@ -524,6 +527,8 @@ export function AdminDashboard({ adminEmail }: { adminEmail: string }) {
             </section>
           ) : null}
 
+          {activeSection === "plans" ? <AdminPlans /> : null}
+
           {activeSection === "campaigns" ? (
             <section className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.1fr)_minmax(380px,0.9fr)]">
               <form onSubmit={queueCampaign} className="border border-line bg-paper">
@@ -689,7 +694,9 @@ export function AdminDashboard({ adminEmail }: { adminEmail: string }) {
             </section>
           ) : null}
 
-          {activeSection === "welcome" ? <AdminWelcomeEmails /> : null}
+          {activeSection === "welcome" ? (
+            <AdminWelcomeEmails onManagePlans={() => setActiveSection("plans")} />
+          ) : null}
         </main>
       </div>
     </div>

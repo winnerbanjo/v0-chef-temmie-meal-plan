@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import useSWR from "swr"
-import { Loader2, MailCheck, Send } from "lucide-react"
+import { Loader2, MailCheck, Plus, Send } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -63,7 +63,7 @@ function PanelHeading({
   )
 }
 
-export function AdminWelcomeEmails() {
+export function AdminWelcomeEmails({ onManagePlans }: { onManagePlans?: () => void }) {
   const {
     data,
     isLoading,
@@ -196,7 +196,19 @@ export function AdminWelcomeEmails() {
             })
           ) : (
             <div className="px-4 py-10 text-center text-[0.82rem] text-muted-ink">
-              No plans yet. Add a plan in the database and it will appear here.
+              <p>No plans yet. Add a plan and it will appear here.</p>
+              {onManagePlans ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={onManagePlans}
+                  className="mt-3 gap-2 text-[0.62rem] uppercase tracking-[0.14em]"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden />
+                  Add a plan
+                </Button>
+              ) : null}
             </div>
           )}
         </div>
