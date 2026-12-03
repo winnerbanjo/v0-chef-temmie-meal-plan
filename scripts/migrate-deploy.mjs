@@ -10,8 +10,11 @@
  * production database. Set FORCE_DB_MIGRATE=1 to run it by hand, e.g.
  *   DATABASE_URL="postgres://..." FORCE_DB_MIGRATE=1 node scripts/migrate-deploy.mjs
  *
- * Runs without --force, so a statement that could destroy data stops the build
- * instead of being applied silently.
+ * Runs without --force by default, so a statement that could destroy data stops
+ * the build instead of being applied silently. A build has no terminal, so such
+ * a push aborts at its confirmation prompt without changing anything. Set
+ * DB_SYNC_ALLOW_DATA_LOSS=1 to approve those statements for one deployment
+ * (used when retiring a table that no code references any more).
  */
 import { spawnSync } from "node:child_process"
 import { existsSync } from "node:fs"
@@ -32,12 +35,22 @@ if (!process.env.DATABASE_URL && !existsSync(join(process.cwd(), ".env"))) {
   process.exit(1)
 }
 
+const allowDataLoss = process.env.DB_SYNC_ALLOW_DATA_LOSS === "1"
+
+if (allowDataLoss) {
+  console.warn("[db] DB_SYNC_ALLOW_DATA_LOSS=1 — destructive statements will be applied.")
+}
+
 console.log("[db] Syncing database schema with lib/db/schema.ts…")
 
-const result = spawnSync("npx", ["drizzle-kit", "push", "--verbose"], {
-  stdio: "inherit",
-  env: process.env,
-})
+const result = spawnSync(
+  "npx",
+  ["drizzle-kit", "push", "--verbose", ...(allowDataLoss ? ["--force"] : [])],
+  {
+    stdio: "inherit",
+    env: process.env,
+  },
+)
 
 if (result.error) {
   console.error("[db] Could not run drizzle-kit:", result.error.message)
@@ -45,7 +58,11 @@ if (result.error) {
 }
 
 if (result.status !== 0) {
-  console.error("[db] Schema sync failed. Fix the schema drift before deploying.")
+  console.error(
+    "[db] Schema sync failed. If the log above shows a data-loss statement waiting for " +
+      "confirmation, this build had no terminal to answer it: apply that change once by hand, " +
+      "or redeploy with DB_SYNC_ALLOW_DATA_LOSS=1 if the data is expendable.",
+  )
   process.exit(result.status ?? 1)
 }
 
