@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import useSWR, { mutate } from "swr"
 import { ExternalLink, Loader2, Plus, Save } from "lucide-react"
@@ -55,6 +55,10 @@ const EMPTY_FORM: PlanForm = {
   isActive: true,
 }
 
+// Stable empty list: a fresh [] on every render would re-run the form-sync
+// effect each time and wipe whatever the admin is typing.
+const EMPTY_PRODUCTS: AdminPlan[] = []
+
 const CURRENCIES = ["USD", "NGN", "GBP", "EUR"]
 
 function slugify(value: string) {
@@ -102,8 +106,8 @@ function PanelHeading({
 }
 
 export function AdminPlans() {
-  const { data, isLoading } = useSWR<PlansResponse>("/api/admin/plans", fetcher)
-  const products = data?.products ?? []
+  const { data, error, isLoading } = useSWR<PlansResponse>("/api/admin/plans", fetcher)
+  const products = data?.products ?? EMPTY_PRODUCTS
 
   const [selectedId, setSelectedId] = useState<number | "new" | null>(null)
   const [form, setForm] = useState<PlanForm>(EMPTY_FORM)
@@ -118,20 +122,32 @@ export function AdminPlans() {
     setSelectedId(products[0]?.id ?? "new")
   }, [selectedId, products, isLoading])
 
+  // Tracks the server version already loaded into the form, so a background
+  // revalidation cannot reset the fields while the admin is typing.
+  const syncedPlan = useRef<string | null>(null)
+
   useEffect(() => {
     if (selectedId === null) return
+
     if (selectedId === "new") {
+      if (syncedPlan.current === "new") return
+      syncedPlan.current = "new"
       setForm(EMPTY_FORM)
       setSlugTouched(false)
       setImageFailed(false)
       return
     }
-    const plan = products.find((p) => p.id === selectedId)
+
+    const plan = data?.products?.find((p) => p.id === selectedId)
     if (!plan) return
+
+    const version = `${plan.id}:${plan.updatedAt ?? ""}`
+    if (syncedPlan.current === version) return
+    syncedPlan.current = version
     setForm(toForm(plan))
     setSlugTouched(true)
     setImageFailed(false)
-  }, [selectedId, products])
+  }, [selectedId, data])
 
   function startNew() {
     setSelectedId("new")
@@ -225,7 +241,11 @@ export function AdminPlans() {
         </button>
 
         <div className="divide-y divide-line">
-          {isLoading ? (
+          {error ? (
+            <div className="px-4 py-10 text-center text-[0.82rem] leading-relaxed text-muted-ink">
+              Could not load plans. Check that the database is reachable, then reload this page.
+            </div>
+          ) : isLoading ? (
             <div className="py-14 text-center">
               <Loader2 className="mx-auto h-5 w-5 animate-spin text-brand-navy" />
             </div>
