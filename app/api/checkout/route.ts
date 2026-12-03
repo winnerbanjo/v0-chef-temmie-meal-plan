@@ -1,10 +1,57 @@
 import { NextResponse } from "next/server"
-import { eq, and } from "drizzle-orm"
+import { eq, and, sql } from "drizzle-orm"
 import { db } from "@/lib/db"
-import { appUsers, subscribers, purchases, products } from "@/lib/db/schema"
+import { appUsers, subscribers, purchases, products, emailLogs } from "@/lib/db/schema"
 import { checkoutSchema } from "@/lib/validation"
 import { sendEmail, purchaseConfirmationEmail } from "@/lib/email"
 import { renderWelcomeEmail } from "@/lib/welcome-email"
+
+type Product = typeof products.$inferSelect
+
+function hasWelcomeEmail(product: Product) {
+  return Boolean(
+    product.welcomeEmailEnabled &&
+      product.welcomeEmailSubject?.trim() &&
+      product.welcomeEmailHtml?.trim(),
+  )
+}
+
+async function deliverWelcomeEmail({
+  product,
+  firstName,
+  email,
+  purchaseLink,
+}: {
+  product: Product
+  firstName: string
+  email: string
+  purchaseLink: string
+}) {
+  const subject = product.welcomeEmailSubject?.trim()
+  const html = product.welcomeEmailHtml?.trim()
+  if (!subject || !html) return false
+
+  const rendered = renderWelcomeEmail({
+    subject,
+    html,
+    vars: {
+      firstName,
+      planName: product.title,
+      email,
+      accessLink: purchaseLink,
+    },
+  })
+
+  const result = await sendEmail({
+    to: email,
+    subject: rendered.subject,
+    html: rendered.html,
+    type: "welcome_email",
+    metadata: { productId: product.id, planSlug: product.slug },
+  })
+
+  return result.status === "sent"
+}
 
 export async function POST(req: Request) {
   let body: unknown
@@ -41,6 +88,72 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "This plan is not available right now." }, { status: 404 })
     }
 
+    const isFree = product.price === 0
+    const firstName = fullName.trim().split(/\s+/)[0] || "there"
+    const purchaseLink = `${new URL(req.url).origin}/purchases`
+
+    // One grant per plan per email. A repeat request must not read as a second
+    // sale, must not create another grant, and must not re-send a welcome email
+    // that already went out.
+    const [existingPurchase] = await db
+      .select()
+      .from(purchases)
+      .where(and(eq(purchases.email, email), eq(purchases.productId, product.id)))
+      .limit(1)
+
+    if (existingPurchase?.status === "completed") {
+      // The plan is already theirs. The only thing a repeat request may still
+      // do is deliver a welcome email whose first attempt never succeeded
+      // (a provider failure, for example), so a retry is not a dead end.
+      let welcomeResent = false
+      if (hasWelcomeEmail(product)) {
+        const [delivered] = await db
+          .select({ id: emailLogs.id })
+          .from(emailLogs)
+          .where(
+            and(
+              eq(emailLogs.email, email),
+              eq(emailLogs.type, "welcome_email"),
+              eq(emailLogs.status, "sent"),
+              sql`${emailLogs.metadata}->>'productId' = ${String(product.id)}`,
+            ),
+          )
+          .limit(1)
+
+        if (!delivered) {
+          welcomeResent = await deliverWelcomeEmail({
+            product,
+            firstName,
+            email,
+            purchaseLink,
+          })
+        }
+      }
+
+      return NextResponse.json(
+        {
+          error: welcomeResent
+            ? `You already have access to ${product.title}. We re-sent the welcome email to ${email}.`
+            : `You already have access to ${product.title}. Open your library to see it.`,
+          alreadyGranted: true,
+          welcomeResent,
+          plan: product.slug,
+        },
+        { status: 409 },
+      )
+    }
+
+    if (existingPurchase && !isFree) {
+      return NextResponse.json(
+        {
+          error: `Your request for ${product.title} is already pending.`,
+          alreadyGranted: false,
+          plan: product.slug,
+        },
+        { status: 409 },
+      )
+    }
+
     // Upsert user
     let [user] = await db.select().from(appUsers).where(eq(appUsers.email, email)).limit(1)
     if (!user) {
@@ -69,23 +182,32 @@ export async function POST(req: Request) {
     }
 
     // Grant access (the product is free to request; no payment step exists)
-    const isFree = product.price === 0
-    const [existingPurchase] = await db
-      .select()
-      .from(purchases)
-      .where(and(eq(purchases.email, email), eq(purchases.productId, product.id)))
-      .limit(1)
-
     let grantedNow = false
     if (!existingPurchase) {
-      await db.insert(purchases).values({
-        userId: user.id,
-        productId: product.id,
-        email,
-        amount: product.price,
-        currency: product.currency,
-        status: isFree ? "completed" : "pending",
-      })
+      const [created] = await db
+        .insert(purchases)
+        .values({
+          userId: user.id,
+          productId: product.id,
+          email,
+          amount: product.price,
+          currency: product.currency,
+          status: isFree ? "completed" : "pending",
+        })
+        .onConflictDoNothing()
+        .returning()
+
+      // Lost a race with a concurrent request for the same plan.
+      if (!created) {
+        return NextResponse.json(
+          {
+            error: `You already have access to ${product.title}. Open your library to see it.`,
+            alreadyGranted: true,
+            plan: product.slug,
+          },
+          { status: 409 },
+        )
+      }
       grantedNow = true
     } else if (isFree && existingPurchase.status !== "completed") {
       await db
@@ -97,28 +219,8 @@ export async function POST(req: Request) {
 
     // A plan can carry its own transactional welcome email, authored in the
     // admin studio. It replaces the generic confirmation on first access.
-    const origin = new URL(req.url).origin
-    const purchaseLink = `${origin}/purchases`
-    const welcomeSubject = product.welcomeEmailSubject?.trim()
-    const welcomeHtml = product.welcomeEmailHtml?.trim()
-    if (grantedNow && product.welcomeEmailEnabled && welcomeSubject && welcomeHtml) {
-      const rendered = renderWelcomeEmail({
-        subject: welcomeSubject,
-        html: welcomeHtml,
-        vars: {
-          firstName: fullName.trim().split(/\s+/)[0] || "there",
-          planName: product.title,
-          email,
-          accessLink: purchaseLink,
-        },
-      })
-      await sendEmail({
-        to: email,
-        subject: rendered.subject,
-        html: rendered.html,
-        type: "welcome_email",
-        metadata: { productId: product.id, planSlug: product.slug },
-      })
+    if (grantedNow && hasWelcomeEmail(product)) {
+      await deliverWelcomeEmail({ product, firstName, email, purchaseLink })
     } else {
       const tpl = purchaseConfirmationEmail(fullName, purchaseLink, product.title)
       await sendEmail({ to: email, subject: tpl.subject, html: tpl.html, type: "purchase_confirmation" })
