@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic"
 export const metadata: Metadata = {
   title: "About Chef Temmie",
   description:
-    "Meet Temitayo Oyebanjo, the home cook and cooking coach behind every Chef Temmie plan.",
+    "Meet Temitayo Oyebanjo, the food creator, recipe developer and cooking coach behind Chef Temmie.",
 }
 
 const PRINCIPLES = [
@@ -56,8 +56,8 @@ export default async function AboutPage() {
                   <span className="italic text-brand-blue">the plans.</span>
                 </h1>
                 <p className="lead mt-7 max-w-md">
-                  Chef Temmie is Temitayo Oyebanjo — a home cook and cooking coach who makes everyday
-                  food feel less complicated.
+                  Chef Temmie is Temitayo Oyebanjo — a food creator, recipe developer and cooking
+                  coach making food exciting, accessible and enjoyable.
                 </p>
 
                 <dl className="mt-10 grid max-w-md grid-cols-2 gap-6 border-t border-line pt-5">
@@ -102,22 +102,32 @@ export default async function AboutPage() {
             </div>
             <div className="lg:col-span-7 lg:col-start-5">
               <p className="font-heading text-[1.55rem] leading-[1.35] text-brand-navy sm:text-[2rem]">
-                &ldquo;Most people do not need another recipe. They need a week that makes sense.&rdquo;
+                &ldquo;Good food doesn’t have to be complicated, cooking should feel less intimidating,
+                and there’s always room to be creative in the kitchen.&rdquo;
               </p>
               <div className="mt-7 space-y-5 text-[1rem] leading-[1.8] text-muted-ink">
                 <p>
-                  Temmie started cooking the way most students do: a small kitchen, a tight budget and
-                  a lot of evenings where the easiest option was to order in. The plans she writes now
-                  come from that experience.
+                  Through her work, she brings together creativity, practical cooking and a deep
+                  appreciation for food. From everyday home-cooked meals and Nigerian food inspiration
+                  to creative recipes, food education and kitchen experiments, she makes cooking
+                  something people can connect with, learn from and enjoy.
                 </p>
                 <p>
-                  Her work is built around a simple belief — eating well at university should not
-                  require a big budget, a lot of equipment or a spreadsheet. It should require a plan,
-                  a shop and a little guidance in the kitchen.
+                  With a background in Microbiology and a genuine curiosity about food, she also
+                  brings a thoughtful perspective to what happens beyond the plate, making food
+                  science, safety and kitchen knowledge easier to understand and apply.
                 </p>
                 <p>
-                  That is what she offers: a plan for the cooking, and a plan for the shop that
-                  makes it happen.
+                  Beyond the kitchen, Chef Temmie shares glimpses of her lifestyle, personal
+                  experiences, travels, family moments and the little things that make everyday life
+                  interesting. Her content reflects a personality that goes beyond food, allowing her
+                  audience to connect with the person behind the recipes.
+                </p>
+                <p>
+                  Whether she’s developing a new recipe, reinventing a familiar dish, sharing practical
+                  kitchen knowledge, exploring new experiences or simply letting her audience into her
+                  everyday life, Chef Temmie’s goal is to inspire people to live, eat and experience
+                  life a little more joyfully.
                 </p>
               </div>
               <div className="mt-8 flex items-center gap-4 border-t border-line pt-6">
